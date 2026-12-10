@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7faf0">
+<title>小小英语乐园</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7faf0;color:#19392d;font:16px/1.5 "Microsoft YaHei",system-ui,sans-serif}main{max-width:920px;margin:auto;padding:20px clamp(16px,4vw,36px) 35px}header,nav,.section-title,.controls{display:flex;align-items:center;justify-content:space-between;gap:12px}header{margin-bottom:20px}.brand{font-weight:900;font-size:20px}.brand span{display:inline-grid;place-items:center;background:#d9edaa;border-radius:14px;width:42px;height:42px;margin-right:8px}.badge{background:white;border:1px solid #dbe7d2;padding:6px 12px;border-radius:30px;font-size:14px}.hero{position:relative;overflow:hidden;isolation:isolate;background:#dcefb2;border-radius:28px;padding:clamp(20px,5vw,42px);min-height:200px;display:flex;align-items:center}.hero:after{content:"";position:absolute;z-index:-1;right:-12%;bottom:-75%;width:80%;height:125%;background:#bcdd87;border-radius:50%}.hero p{margin:0}.hero h1{margin:4px 0;font-size:clamp(26px,6vw,44px);line-height:1.15}.hero-art{margin-left:auto;font-size:clamp(45px,14vw,118px);line-height:1;filter:drop-shadow(0 8px 0 #87ab5d55)}nav{margin:18px 0;justify-content:stretch;background:#eaf1e1;border-radius:18px;padding:5px}button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:3px solid #3457ac;outline-offset:3px}nav button{flex:1;background:transparent;border-radius:14px;min-height:49px;font-weight:800}nav button[aria-pressed=true]{background:white;box-shadow:0 2px 3px #1a3a2516}.section-title{align-items:baseline;margin:16px 0 10px}h2{font-size:21px;margin:0}.muted{color:#4d6658}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(7px,2vw,16px)}.card{background:white;border:1px solid #e1ead9;border-radius:20px;padding:clamp(5px,1.5vw,12px);box-shadow:0 4px 0 #e2eadb;min-width:0}.card:active{transform:translateY(3px);box-shadow:none}.picture{display:grid;place-items:center;min-height:clamp(80px,23vw,160px);font-size:clamp(41px,11vw,92px);border-radius:15px;background:radial-gradient(circle at 76% 18%,#ffffff90 0 8%,transparent 9%),var(--tint);line-height:1}.word{display:block;font-weight:900;font-size:clamp(15px,4vw,27px);margin-top:7px}.translation{display:block;color:#4d6658;font-size:14px}.sound{display:inline-block;background:#e8f2e2;border-radius:50%;padding:4px 6px;margin:5px 0}.controls{margin-top:20px;flex-wrap:wrap}.pill{background:white;border:1px solid #dbe7d2;padding:10px 14px;border-radius:14px;min-height:46px;font-weight:750}.primary{background:#25573e;color:white;border-color:#25573e}.hint{min-height:1.5em;margin:14px 0;color:#425e4b}.prompt{background:white;border-radius:18px;padding:16px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:10px}.prompt p{margin:4px 0}.topics{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}.topic{background:white;border:1px solid #dbe7d2;border-radius:17px;padding:12px;text-align:left;min-height:70px}.topic b{display:block}.topic[aria-current=true]{background:#dcefb2}.finish{padding:24px;background:#fff1bf;border-radius:20px;text-align:center}.finish span{font-size:54px}footer{margin-top:22px;border-top:1px solid #dbe7d2;padding-top:13px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}[hidden]{display:none!important}
+</style>
+<style>
+.dialogue{margin-top:24px;background:#edf3ff;border:1px solid #dae5f9;border-radius:22px;padding:clamp(14px,3vw,24px)}.dialogue ol{padding:0;margin:12px 0;list-style:none;display:grid;gap:9px}.dialogue li{padding:12px;border-radius:13px;background:#fff}.dialogue li[aria-current=true]{outline:2px solid #5876ad}.role{font-size:14px;color:#405579}.line{display:block;font-size:clamp(19px,5vw,27px);line-height:1.25}.dialogue .hint{margin-bottom:0}.dialogue button:disabled{opacity:.55;cursor:default}
+</style>
+<main>
+<header><div class="brand"><span aria-hidden="true">🌱</span>小小英语乐园</div><span class="badge" id="stars"></span></header>
+<section class="hero"><div><p id="day"></p><h1 id="theme"></h1><p id="subtitle"></p></div><div class="hero-art" id="heroArt" aria-hidden="true"></div></section>
+<nav aria-label="学习方式"><button id="learnTab" aria-pressed="true">🎧 学单词</button><button id="playTab" aria-pressed="false">🎮 找图片</button></nav>
+<section id="learn"><div class="section-title"><h2>点一点，听一听</h2><span class="muted">3 个单词</span></div><div class="cards" id="cards"></div><section class="dialogue" aria-labelledby="sceneTitle"><h2 id="sceneTitle"></h2><ol id="sceneLines"></ol><div class="controls" id="sceneControls"></div><p class="hint" id="sceneHint" role="status">点播放，听完跟着说一遍。</p></section><div class="controls"><button class="pill primary" id="start">玩找图游戏</button></div></section>
+<section class="dialogue" id="song" aria-labelledby="songTitle">
+  <h2 id="songTitle">🎵 主题儿歌</h2>
+  <p><strong class="line" id="songName" lang="en"></strong></p>
+  <p id="songActivity"></p>
+  <a class="pill primary" id="songLink" style="display:inline-flex;align-items:center;text-decoration:none" target="_blank" rel="noopener noreferrer">打开官方儿歌 ↗</a>
+</section>
+<section id="game" hidden><div id="round"></div></section>
+<p class="hint" id="feedback" role="status"></p>
+<footer><details><summary>家长区 · 选主题</summary><p class="muted">一次玩约 3–5 分钟。先点图听音，愿意的话跟读一遍，再玩找图。孩子还想听，就重复同一课。</p><div class="topics" id="topics"></div><div class="controls"><button class="pill" id="today">回到今日主题</button></div></details></footer>
+</main>
+<script>
+const lessons = [
+  ['动物朋友','🐶','跟小动物打个招呼',[['dog','小狗','🐶'],['cat','小猫','🐱'],['rabbit','兔子','🐰']]],
+  ['水果篮','🍎','一起挑喜欢的水果',[['apple','苹果','🍎'],['banana','香蕉','🍌'],['grapes','葡萄','🍇']]],
+  ['出发啦','🚂','听听这些车叫什么',[['car','小汽车','🚗'],['bus','公交车','🚌'],['train','火车','🚂']]],
+  ['农场散步','🐮','看看农场里住着谁',[['cow','奶牛','🐮'],['duck','鸭子','🦆'],['pig','小猪','🐷']]],
+  ['玩具箱','🧸','把喜欢的玩具找出来',[['ball','球','⚽'],['teddy bear','泰迪熊','🧸'],['kite','风筝','🪁']]],
+  ['小小餐桌','🥛','看看今天吃什么',[['milk','牛奶','🥛'],['bread','面包','🍞'],['egg','鸡蛋','🥚']]],
+  ['抬头看天','🌈','找找天空里的朋友',[['sun','太阳','☀️'],['cloud','云朵','☁️'],['rainbow','彩虹','🌈']]],
+];
+const get = id => document.getElementById(id);
+const songs = [
+  ['Let’s Go to the Zoo', 'lets-go-to-the-zoo', '听到动物的名字，就跟着做动作。'],
+  ['Counting Bananas', 'counting-bananas', '伸出手指，跟小猴子一起数香蕉。'],
+  ['The Wheels on the Bus', 'wheels-on-the-bus', '用双手转圈，学公共汽车的车轮。'],
+  ['Old MacDonald', 'old-macdonald', '听到奶牛、小猪或鸭子，就学它叫一声。'],
+  ['Teddy Bear, Teddy Bear', 'teddy-bear-teddy-bear', '抱着小熊，跟着音乐转个圈。'],
+  ['Do You Like Broccoli Ice Cream?', 'do-you-like-broccoli-ice-cream', '听到喜欢的食物就点点头，说 Yes!'],
+  ['How’s the Weather?', 'hows-the-weather', '看看窗外，和家长一起说今天的天气。'],
+];
+const scenes = [
+  ['去动物园','🦒', "Let’s go to the zoo!", '我们去动物园吧！', 'I see a rabbit!', '我看见一只兔子！'],
+  ['水果摊','🍎', 'What do you want?', '你想要什么？', 'An apple, please.', '请给我一个苹果。'],
+  ['去车站','🚂', 'Is that a train?', '那是一列火车吗？', 'Yes, a train!', '对，是火车！'],
+  ['逛农场','🦆', 'Can you see a duck?', '你能看见一只鸭子吗？', 'I see a duck!', '我看见一只鸭子！'],
+  ['玩具店','🧸', 'Do you like the teddy bear?', '你喜欢这只泰迪熊吗？', 'I like it!', '我喜欢！'],
+  ['吃早餐','🥛', 'Would you like some milk?', '你想喝点牛奶吗？', 'Yes, please.', '好的，谢谢。'],
+  ['雨后散步','🌈', 'Look! A rainbow!', '看！一道彩虹！', 'I see it!', '我看见啦！'],
+];
+let sceneStep = 0, sceneReady = false, scenePlayback = 0;
+let recording = null;
+const clips = new Map();
+const flowers = read('playgarden-flowers', []);
+function stopRecording(discard = false) {
+  const take = recording;
+  if (!take) return;
+  clearTimeout(take.timer);
+  if (discard) recording = null;
+  if (take.recorder?.state === 'recording') take.recorder.stop();
+  take.stream?.getTracks().forEach(track => track.stop());
+}
+async function toggleRecording() {
+  if (recording) {
+    stopRecording();
+    get('recordLine').disabled = true;
+    return;
+  }
+  const key = current + ':' + sceneStep;
+  const take = {chunks: []};
+  recording = take;
+  get('modelLine').disabled = true;
+  get('readLine').disabled = true;
+  get('recordLine').disabled = true;
+  get('sceneLines').querySelectorAll('audio').forEach(audio => audio.pause());
+  window.speechSynthesis?.cancel();
+  get('sceneHint').textContent = '正在打开麦克风，请家长允许访问。';
+  const restore = message => {
+    if (recording !== take) return;
+    stopRecording(true);
+    get('modelLine').disabled = false;
+    get('readLine').disabled = false;
+    get('recordLine').disabled = false;
+    get('recordLine').textContent = '🎙️ 再录一次';
+    get('sceneHint').textContent = message;
+  };
+  try {
+    take.stream = await navigator.mediaDevices.getUserMedia({audio:true});
+    if (recording !== take) {
+      take.stream.getTracks().forEach(track => track.stop());
+      return;
+    }
+    take.recorder = new MediaRecorder(take.stream);
+    take.recorder.ondataavailable = event => {
+      if (event.data.size) take.chunks.push(event.data);
+    };
+    take.recorder.onerror = () => restore('录音出了点问题，可以再试一次。');
+    take.recorder.onstop = () => {
+      if (recording !== take) return;
+      if (!take.chunks.length) return restore('这次没有录到声音，再试一次吧。');
+      const type = take.recorder.mimeType || take.chunks[0].type;
+      const previous = clips.get(key);
+      if (previous) URL.revokeObjectURL(previous.url);
+      clips.set(key, {url: URL.createObjectURL(new Blob(take.chunks, {type})), extension: type.includes('mp4') ? 'm4a' : type.includes('ogg') ? 'ogg' : 'webm'});
+      restore('录好了！可以回放、重录，或点「我读完了」。');
+      renderClips();
+    };
+    take.recorder.start();
+    take.timer = setTimeout(() => stopRecording(), 15000);
+    get('recordLine').disabled = false;
+    get('recordLine').textContent = '⏹ 停止录音';
+    get('sceneHint').textContent = '正在录音，说完就点停止。';
+  } catch {
+    restore('麦克风暂时不可用。可以请家长检查浏览器权限，也可以直接跟读。');
+  }
+}
+function renderClips() {
+  for (let index = 0; index < 2; index++) {
+    const clip = clips.get(current + ':' + index);
+    const slot = get('clip' + index);
+    if (!clip || slot.querySelector('audio')?.getAttribute('src') === clip.url) continue;
+    slot.innerHTML = `<audio controls preload="metadata" aria-label="第 ${index + 1} 句录音" src="${clip.url}" style="display:block;width:100%;margin-top:8px"></audio><a href="${clip.url}" download="english-${current + 1}-${index + 1}.${clip.extension}">保存录音</a>`;
+  }
+}
+function renderScene() {
+  const [place, art, teacher, teacherZh, child, childZh] = scenes[current];
+  get('sceneTitle').textContent = art + ' ' + place + ' · 跟读';
+  const lines = [['外教老师', teacher, teacherZh], ['小朋友', child, childZh]];
+  get('sceneLines').innerHTML = lines.map(([role, english, chinese], index) =>
+    `<li aria-current="${sceneStep === index}"><span class="role">${role}</span><strong class="line" lang="en">${english}</strong><span class="muted">${chinese}</span><div id="clip${index}"></div></li>`
+  ).join('');
+  renderClips();
+  const controls = get('sceneControls');
+  if (sceneStep === lines.length) {
+    controls.innerHTML = '<button class="pill primary" id="claimFlower">🌸 领取小红花</button><button class="pill" id="replayScene">再练一次</button>';
+    const claim = get('claimFlower');
+    claim.disabled = flowers.includes(current);
+    get('sceneHint').textContent = claim.disabled ? '🌸 这课的小红花已经收好啦！' : '两句都读完啦！来领一朵小红花。';
+    claim.onclick = () => {
+      if (flowers.includes(current)) return;
+      flowers.push(current);
+      save('playgarden-flowers', flowers);
+      stars();
+      claim.disabled = true;
+      get('sceneHint').textContent = '🌸 小红花收好啦！';
+    };
+    get('replayScene').onclick = () => {
+      sceneStep = 0;
+      sceneReady = false;
+      renderScene();
+      get('modelLine').focus();
+    };
+    return;
+  }
+  controls.innerHTML = '<button class="pill primary" id="modelLine">🔊 听这一句</button><button class="pill" id="recordLine" disabled>🎙️ 开始录音</button><button class="pill" id="readLine" disabled>我读完了</button>';
+  get('recordLine').onclick = toggleRecording;
+  get('sceneHint').textContent = '听完这句，跟着说一遍。';
+  get('modelLine').onclick = () => {
+    const token = ++scenePlayback;
+    sceneReady = false;
+    get('readLine').disabled = true;
+    get('recordLine').disabled = true;
+    get('sceneHint').textContent = '先听，等声音结束再开口。';
+    const ready = failed => {
+      if (token !== scenePlayback) return;
+      sceneReady = true;
+      get('readLine').disabled = false;
+      get('recordLine').disabled = false;
+      get('sceneHint').textContent = failed ? '请家长读出高亮的句子，小朋友跟读一遍。' : '轮到你啦！把高亮的句子说一遍。';
+    };
+    say(lines[sceneStep][1], ready);
+  };
+  get('readLine').onclick = () => {
+    if (!sceneReady) return;
+    sceneStep++;
+    sceneReady = false;
+    renderScene();
+    (get('modelLine') ?? get('claimFlower') ?? get('replayScene')).focus();
+  };
+}
+const palette = ['#ffe7ae','#e6dcff','#d3efe7'];
+const date = new Date();
+const calendarDay = Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000);
+function read(key, fallback) {
+  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
+}
+function save(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+}
+const firstDay = read('playgarden-first', calendarDay);
+save('playgarden-first', firstDay);
+const today = Math.max(0, calendarDay - firstDay) % lessons.length;
+let completed = read('playgarden-stars', []);
+let current = today, step = 0, targets = [], choices = [], waiting = false;
+let speech = null;
+function say(word, done) {
+;
+  try {
+    window.speechSynthesis.cancel();
+    speech = new SpeechSynthesisUtterance(word);
+    speech.lang = 'en-US';
+    speech.rate = 0.78;
+    speech.onend = () => done?.(false);
+    speech.onerror = event => {
+      if (event.error === 'interrupted' || event.error === 'canceled') return;
+      if (done) return done(true);
+;
+      get('feedback').textContent = '暂时无法播放，请家长读：' + word;
+      if (!get('game').hidden && step < 3) get('fallback').textContent = word;
+    };
+    window.speechSynthesis.speak(speech);
+  } catch {
+    if (done) return done(true);
+;
+    get('feedback').textContent = '暂时无法播放，请家长读：' + word;
+    if (!get('game').hidden && step < 3) get('fallback').textContent = word;
+  }
+}
+function shuffle(values) {
+  const result = [...values];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+function card(word, index, learning) {
+  const [english, chinese, emoji] = word;
+  return `<button class="card" data-index="${index}" aria-label="${learning ? english + '，' + chinese + '，播放发音' : chinese}"><span aria-hidden="true" class="picture" style="--tint:${palette[index]}">${emoji}</span>${learning ? `<span lang="en" class="word">${english}</span><span class="translation">${chinese}</span><span class="sound" aria-hidden="true">🔊</span>` : ''}</button>`;
+}
+function show(mode) {
+  get('song').hidden = mode !== 'learn';
+  if (recording) {
+    stopRecording(true);
+    renderScene();
+  }
+  window.speechSynthesis?.cancel();
+  get('learn').hidden = mode !== 'learn';
+  get('game').hidden = mode !== 'game';
+  get('learnTab').setAttribute('aria-pressed', mode === 'learn');
+  get('playTab').setAttribute('aria-pressed', mode === 'game');
+  get('feedback').textContent = '';
+}
+function stars() { get('stars').textContent = '⭐ ' + completed.length + ' · 🌸 ' + flowers.length; }
+function select(index) {
+  current = index;
+  const [songName, songSlug, activity] = songs[index];
+  get('songName').textContent = songName;
+  get('songActivity').textContent = activity;
+  get('songLink').href = 'https://supersimple.com/song/' + songSlug + '/';
+  const [title, emoji, description, words] = lessons[index];
+  get('day').textContent = (index === today ? '今日学习 · ' : '') + '第 ' + (index + 1) + ' 课';
+  get('theme').textContent = title;
+  get('heroArt').textContent = emoji;
+  get('subtitle').textContent = description;
+  get('cards').innerHTML = words.map((word, i) => card(word, i, true)).join('');
+  get('topics').innerHTML = lessons.map(([name, art], i) => `<button class="topic" data-index="${i}" aria-current="${i === index}"><b>${art} ${name}</b>${completed.includes(i) ? '⭐ 已完成' : '3 个单词'}</button>`).join('');
+  show('learn');
+  scenePlayback++;
+  sceneStep = 0;
+  sceneReady = false;
+  renderScene();
+  stars();
+}
+function renderRound() {
+  const words = lessons[current][3];
+  choices = shuffle(words);
+  waiting = false;
+  get('round').innerHTML = `<div class="prompt"><div><h2>听声音，找图片</h2><p class="muted">第 ${step + 1} 题 / 3 <strong id="fallback" lang="en"></strong></p></div><button class="pill primary" id="listen">🔊 听单词</button></div><div class="cards" id="choices">${choices.map((word,i) => card(word,i,false)).join('')}</div><div class="controls"><button class="pill primary" id="next" hidden>下一题</button></div>`;
+  get('listen').onclick = () => say(targets[step][0]);
+  get('choices').onclick = event => {
+    const choice = event.target.closest('[data-index]');
+    if (!choice || waiting) return;
+    if (choices[Number(choice.dataset.index)] !== targets[step]) {
+      get('feedback').textContent = '再听一次，试试另一张图。';
+      return;
+    }
+    waiting = true;
+    choice.style.outline = '3px solid #43834b';
+    get('feedback').textContent = '找对啦！' + targets[step][0];
+    const next = get('next');
+    next.hidden = false;
+    next.textContent = step === 2 ? '领取星星' : '下一题';
+    next.focus();
+  };
+  get('next').onclick = () => {
+    step++;
+    get('feedback').textContent = '';
+    if (step < 3) {
+      renderRound();
+      get('listen').focus();
+      say(targets[step][0]);
+      return;
+    }
+    if (!completed.includes(current)) completed = [...completed, current];
+    save('playgarden-stars', completed);
+    select(current);
+    show('game');
+    get('round').innerHTML = '<div class="finish"><span aria-hidden="true">⭐</span><h2>今天的 3 个词都找到了！</h2><p>这课的星星收好啦。</p><button class="pill primary" id="again">再玩一次</button></div>';
+    get('again').onclick = start;
+    get('again').focus();
+  };
+}
+function start() {
+  show('game');
+  step = 0;
+  targets = shuffle(lessons[current][3]);
+  renderRound();
+  get('listen').focus();
+  say(targets[step][0]);
+}
+get('learnTab').onclick = () => show('learn');
+get('playTab').onclick = start;
+get('start').onclick = start;
+get('cards').onclick = event => {
+  const button = event.target.closest('[data-index]');
+  if (!button) return;
+  const word = lessons[current][3][Number(button.dataset.index)];
+  get('feedback').textContent = '跟我读：' + word[0];
+  say(word[0]);
+};
+get('topics').onclick = event => {
+  const topic = event.target.closest('[data-index]');
+  if (!topic) return;
+  select(Number(topic.dataset.index));
+  get('learnTab').focus();
+};
+get('today').onclick = () => {
+  select(today);
+  get('learnTab').focus();
+};
+window.addEventListener('pagehide', () => {
+  if (!recording) return;
+  stopRecording(true);
+  renderScene();
+});
+select(today);
+</script>
+</html>
+
+
