@@ -19,7 +19,7 @@
   <h2 id="songTitle">🎵 主题儿歌</h2>
   <p><strong class="line" id="songName" lang="en"></strong></p>
   <p id="songActivity"></p>
-  <a class="pill primary" id="songLink" style="display:inline-flex;align-items:center;text-decoration:none" target="_blank" rel="noopener noreferrer">打开官方儿歌 ↗</a>
+  <a class="pill primary" id="songLink" style="display:inline-flex;align-items:center;text-decoration:none" target="_blank" rel="noopener noreferrer">在哔哩哔哩找儿歌 ↗</a>
 </section>
 <section id="game" hidden><div id="round"></div></section>
 <p class="hint" id="feedback" role="status"></p>
@@ -37,13 +37,13 @@ const lessons = [
 ];
 const get = id => document.getElementById(id);
 const songs = [
-  ['Let’s Go to the Zoo', 'lets-go-to-the-zoo', '听到动物的名字，就跟着做动作。'],
-  ['Counting Bananas', 'counting-bananas', '伸出手指，跟小猴子一起数香蕉。'],
-  ['The Wheels on the Bus', 'wheels-on-the-bus', '用双手转圈，学公共汽车的车轮。'],
-  ['Old MacDonald', 'old-macdonald', '听到奶牛、小猪或鸭子，就学它叫一声。'],
-  ['Teddy Bear, Teddy Bear', 'teddy-bear-teddy-bear', '抱着小熊，跟着音乐转个圈。'],
-  ['Do You Like Broccoli Ice Cream?', 'do-you-like-broccoli-ice-cream', '听到喜欢的食物就点点头，说 Yes!'],
-  ['How’s the Weather?', 'hows-the-weather', '看看窗外，和家长一起说今天的天气。'],
+  ['Let’s Go to the Zoo', 'Let’s Go to the Zoo Super Simple Songs 英文儿歌', '听到动物的名字，就跟着做动作。'],
+  ['Counting Bananas', 'Counting Bananas Super Simple Songs', '伸出手指，跟小猴子一起数香蕉。'],
+  ['The Wheels on the Bus', 'The Wheels on the Bus Super Simple Songs 英文儿歌', '用双手转圈，学公共汽车的车轮。'],
+  ['Old MacDonald', 'Old MacDonald Super Simple Songs 英文儿歌', '听到奶牛、小猪或鸭子，就学它叫一声。'],
+  ['Teddy Bear, Teddy Bear', 'Teddy Bear Teddy Bear Super Simple Songs', '抱着小熊，跟着音乐转个圈。'],
+  ['Do You Like Broccoli Ice Cream?', 'Do You Like Broccoli Ice Cream Super Simple Songs', '听到喜欢的食物就点点头，说 Yes!'],
+  ['How’s the Weather?', 'Hows the Weather Super Simple Songs', '看看窗外，和家长一起说今天的天气。'],
 ];
 const scenes = [
   ['去动物园','🦒', "Let’s go to the zoo!", '我们去动物园吧！', 'I see a rabbit!', '我看见一只兔子！'],
@@ -205,7 +205,7 @@ function say(word, done) {
     window.speechSynthesis.cancel();
     speech = new SpeechSynthesisUtterance(word);
     speech.lang = 'en-US';
-    speech.rate = 0.78;
+    speech.rate = 0.55;
     speech.onend = () => done?.(false);
     speech.onerror = event => {
       if (event.error === 'interrupted' || event.error === 'canceled') return;
@@ -250,10 +250,10 @@ function show(mode) {
 function stars() { get('stars').textContent = '⭐ ' + completed.length + ' · 🌸 ' + flowers.length; }
 function select(index) {
   current = index;
-  const [songName, songSlug, activity] = songs[index];
+  const [songName, search, activity] = songs[index];
   get('songName').textContent = songName;
   get('songActivity').textContent = activity;
-  get('songLink').href = 'https://supersimple.com/song/' + songSlug + '/';
+  get('songLink').href = 'https://search.bilibili.com/all?keyword=' + encodeURIComponent(search);
   const [title, emoji, description, words] = lessons[index];
   get('day').textContent = (index === today ? '今日学习 · ' : '') + '第 ' + (index + 1) + ' 课';
   get('theme').textContent = title;
